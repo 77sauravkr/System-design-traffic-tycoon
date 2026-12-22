@@ -1,5 +1,11 @@
 import { ReactFlowProvider } from '@xyflow/react';
-import { useCallback, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { App as Native } from '@capacitor/app';
+import { useCallback, useEffect, useState } from 'react';
+import { estimateRound } from './games/estimate';
+import { FAILURES } from './games/failures';
+import { Sequence } from './ui/Sequence';
+import { SMELLS } from './games/smells';
 import { LEVELS } from './levels/levels';
 import { loadUnlocked, saveUnlocked } from './store/progress';
 import { load, save } from './store/storage';
@@ -7,17 +13,32 @@ import { CodeLab } from './ui/CodeLab';
 import { Game } from './ui/Game';
 import { Home } from './ui/Home';
 import { LevelSelect } from './ui/LevelSelect';
+import { LldGame } from './ui/LldGame';
 import { Notes } from './ui/Notes';
 import { Practice } from './ui/Practice';
+import { Quest } from './ui/Quest';
+import { Quiz } from './ui/Quiz';
+
+const GAMES = {
+  hld: '🚦 HLD: Traffic',
+  lld: '🧩 LLD: Change Request',
+  quest: '🗺️ Topic Quest',
+  smells: '🕵️ Code Smells',
+  estimate: '🧮 Estimator',
+  sequence: '🔀 Sequence',
+  failure: '💥 Failure',
+};
+type GameName = keyof typeof GAMES;
 
 const TABS = { home: '🏠 Home', game: '🎮 Game', notes: '📚 Notes', lab: '🧪 Code Lab', practice: '🎯 Practice' };
 type Tab = keyof typeof TABS;
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('home');
+  const [game, setGame] = useState<GameName>(() => load('game', 'hld'));
   // The canvas needs a visible size to lay out, so it mounts on the first visit.
   const [played, setPlayed] = useState(false);
-  if (tab === 'game' && !played) setPlayed(true);
+  if (tab === 'game' && game === 'hld' && !played) setPlayed(true);
   const [problem, setProblem] = useState('');
   const [note, setNote] = useState(() => load('note', ''));
   const [unlocked, setUnlocked] = useState(() => loadUnlocked(LEVELS.length));
@@ -26,6 +47,12 @@ export default function App() {
     setCurrentLevel(id);
     save('level', id);
   };
+  // Android's back button goes Home first, and leaves the app from there.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const listener = Native.addListener('backButton', () => (tab === 'home' ? void Native.exitApp() : setTab('home')));
+    return () => void listener.then((l) => l.remove());
+  }, [tab]);
   const level = LEVELS[current - 1];
   const next = current < LEVELS.length ? current + 1 : null;
 
@@ -58,7 +85,7 @@ export default function App() {
             </button>
           ))}
         </div>
-        {tab === 'game' && (
+        {tab === 'game' && game === 'hld' && (
           <LevelSelect
             levels={LEVELS}
             current={current}
@@ -69,11 +96,32 @@ export default function App() {
         )}
       </header>
       {tab === 'home' && (
-        <Home level={current} unlocked={unlocked} onPlay={() => setTab('game')} onNotes={() => setTab('notes')} onLab={() => setTab('lab')} />
+        <Home level={current} unlocked={unlocked} onPlay={() => { setGame('hld'); save('game', 'hld'); setTab('game'); }} onPlayLld={() => { setGame('lld'); save('game', 'lld'); setTab('game'); }} onNotes={() => setTab('notes')} onLab={() => setTab('lab')} onPlan={() => { save('practice', 'plan'); setTab('practice'); }} />
+      )}
+      {tab === 'game' && (
+        <div className="mode">
+          {(Object.keys(GAMES) as GameName[]).map((g) => (
+            <button key={g} aria-current={g === game} onClick={() => { setGame(g); save('game', g); }}>
+              {GAMES[g]}
+            </button>
+          ))}
+        </div>
+      )}
+      {tab === 'game' && game === 'lld' && <LldGame onNote={openNote} />}
+      {tab === 'game' && game !== 'hld' && game !== 'lld' && (
+        <div className="scroll">
+          <div className="wrap">
+            {game === 'quest' && <Quest onNote={openNote} />}
+            {game === 'smells' && <Quiz key="smells" storeKey="smells" questions={() => SMELLS} />}
+            {game === 'estimate' && <Quiz key="estimate" storeKey="estimate" questions={estimateRound} />}
+            {game === 'sequence' && <Sequence />}
+            {game === 'failure' && <Quiz key="failure" storeKey="failure" questions={() => FAILURES} />}
+          </div>
+        </div>
       )}
       {/* The game stays mounted while hidden, so a design survives a trip to the notes. */}
       {played && (
-        <div className="view" hidden={tab !== 'game'}>
+        <div className="view" hidden={tab !== 'game' || game !== 'hld'}>
           <ReactFlowProvider key={level.id}>
             <Game level={level} onWin={win} onNext={next ? () => setCurrent(next) : undefined} onNote={openNote} />
           </ReactFlowProvider>

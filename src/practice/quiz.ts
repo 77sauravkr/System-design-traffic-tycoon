@@ -1,6 +1,10 @@
 export interface Question {
+  /** Only for generated questions; others are known by their text. */
+  id?: string;
   topic: string;
   q: string;
+  /** Shown under the question, in a code block. */
+  code?: string;
   /** The first option is the right one; the screen shuffles them. */
   options: string[];
   why: string;

@@ -2,6 +2,8 @@ import { marked } from 'marked';
 import { useEffect, useState } from 'react';
 import { CHALLENGES } from '../lab/challenges';
 import { NOTES } from '../learn/notes';
+import { followUps } from '../practice/followups';
+import { FollowUps } from './FollowUps';
 import { load, save } from '../store/storage';
 import { Board } from './Board';
 
@@ -26,6 +28,8 @@ interface Session {
   finished: boolean;
   ticked: number[];
   answer: string;
+  /** Ratings in the follow-up round. */
+  ratings?: number[];
 }
 
 const caseStudies = NOTES.filter((n) => n.section === 'Case Studies');
@@ -75,6 +79,8 @@ export function Mock({ onPractice }: { onPractice: (challengeId: string) => void
   const note = NOTES.find((n) => n.title === (session.kind === 'hld' ? session.prompt : problem?.topic));
   const left = Math.max(0, Math.round((session.endsAt - now) / 1000));
   const over = session.finished || left === 0;
+  const follow = followUps(note?.body ?? '');
+  const ratings = session.ratings ?? [];
 
   return (
     <>
@@ -120,12 +126,16 @@ export function Mock({ onPractice }: { onPractice: (challengeId: string) => void
       <div className="controls">
         {!over && (
           <button className="primary" onClick={() => update({ ...session, finished: true })}>
-            Finish and see the model answer
+            Finish, then follow-up questions
           </button>
         )}
         <button onClick={() => update(null)}>{over ? 'New mock' : 'Give up'}</button>
       </div>
-      {over && note && (
+      {over && note && follow.length > 0 && (
+        <FollowUps title={note.title} list={follow} ratings={ratings} onRate={(next) => update({ ...session, ratings: next })} />
+      )}
+      {/* The model answer has the follow-up answers in it, so it waits for that round. */}
+      {over && note && ratings.length >= follow.length && (
         <div className="result won prose">
           <h3>Model answer: {note.title}</h3>
           {session.kind === 'lld' && <p className="help">The working code is in the problem's Solution tab.</p>}

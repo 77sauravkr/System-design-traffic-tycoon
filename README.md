@@ -9,7 +9,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-133%20passing-2cbb5d)
+![Tests](https://img.shields.io/badge/tests-169%20passing-2cbb5d)
 ![PWA](https://img.shields.io/badge/PWA-works%20offline-ffa116)
 
 <img src="docs/home.png" alt="Home screen with progress cards" width="820">
@@ -20,12 +20,22 @@
 
 | | |
 |---|---|
+| 🗓️ **My plan** | Your own study plan by days or interview date: days off, sections, your own tasks, catch-up for missed days |
+| 🔀 **Sequence** | Put the steps of 8 flows in order (seat booking, safe payment retry, saga…) |
+| 💥 **Failure** | Something breaks: pick what would have saved the system |
 | 🎮 **HLD game** | 16 levels: connect servers, caches and queues, run traffic, fix what breaks |
+| 🧩 **LLD game** | "Change Request", 12 levels: wire classes, ship, then see if new requirements break your design |
 | 📚 **Notes** | 198 topics with interview questions, including 26 HLD case studies ([syllabus](SYLLABUS.md)) |
 | 🧪 **Code Lab** | 75 LLD problems in JavaScript with tests and solutions, run in a sandboxed worker |
+| 🗺️ **Topic Quest** | Every note is a question: read the clue, name the concept, three lives per world |
+| 🕵️ **Code Smells** | Read a snippet, name the broken principle, pattern or bug |
+| 🧮 **Estimator** | Fresh back-of-the-envelope numbers every round |
+| 🏗️ **LLD Studio** | Design any of the 45 interview problems yourself, get a review and a code skeleton |
+| 📅 **Today's 10** | Daily set that brings back what you got wrong, with a streak |
+| 📈 **Report & backup** | Weak topics to revise, and export/import of your progress |
 | ❓ **Quizzes** | 40 multiple-choice questions across 8 topics, with explanations |
 | ✏️ **Design board** | Draw your own architecture and see which parts you missed |
-| ⏱ **Mock interview** | Random HLD (45 min) or LLD (90 min) round with a saved timer |
+| ⏱ **Mock interview** | Random HLD (45 min) or LLD (90 min) round with a saved timer and, for HLD, a follow-up question round |
 | 📱 **Installable** | Works on phone and desktop, offline after the first visit |
 
 ## 📸 Screenshots
@@ -33,6 +43,10 @@
 | Game | Code Lab |
 |---|---|
 | ![Game level](docs/game.png) | ![Code Lab problem](docs/codelab.png) |
+
+**LLD game: Change Request**
+
+![LLD game](docs/lld-game.png)
 
 **Design board**
 
@@ -43,6 +57,16 @@
   <img src="docs/phone-board.png" alt="Design board on a phone" width="240">
   <img src="docs/phone-quiz.png" alt="Quiz on a phone" width="240">
 </p>
+
+## Android app
+
+The same web app wrapped with [Capacitor](https://capacitorjs.com). Needs JDK 21 and the Android SDK (`ANDROID_HOME`).
+
+```bash
+npm run apk
+```
+
+The APK is `android/app/build/outputs/apk/debug/app-debug.apk`. It is a debug build for your own phone, not for the Play Store.
 
 ## Run it
 

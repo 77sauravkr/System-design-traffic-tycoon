@@ -1,0 +1,7 @@
+{
+  "appId": "com.traffictycoon.app",
+  "appName": "Traffic Tycoon",
+  "webDir": "dist",
+  "backgroundColor": "#1a1a1a",
+  "android": { "adjustMarginsForEdgeToEdge": "auto" }
+}

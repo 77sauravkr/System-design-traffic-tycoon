@@ -1,22 +1,30 @@
 import { CHALLENGES } from '../lab/challenges';
 import { NOTES } from '../learn/notes';
 import { LEVELS } from '../levels/levels';
+import { LLD_LEVELS } from '../lldgame/levels';
+import type { Plan } from '../plan/plan';
 import { load } from '../store/storage';
 
 interface Props {
   level: number;
   unlocked: number;
   onPlay: () => void;
+  onPlayLld: () => void;
   onNotes: () => void;
   onLab: () => void;
+  onPlan: () => void;
 }
 
-export function Home({ level, unlocked, onPlay, onNotes, onLab }: Props) {
+export function Home({ level, unlocked, onPlay, onPlayLld, onNotes, onLab, onPlan }: Props) {
   const won = load<number[]>('won', []).length;
   const read = load<string[]>('read', []).length;
   const passed = load<string[]>('passed', []).length;
+  const designed = Object.keys(load<Record<string, number>>('lld-stars', {})).length;
+  const tasks = load<Plan | null>('plan', null)?.days.flatMap((d) => d.tasks) ?? [];
   const cards = [
+    { title: '🗓️ My Plan', done: tasks.filter((t) => t.done).length, total: tasks.length, unit: 'tasks done', action: tasks.length ? 'Open my plan' : 'Make my plan', go: onPlan },
     { title: '🎮 HLD Game', done: won, total: LEVELS.length, unit: 'levels won', action: `Play level ${level}`, go: onPlay },
+    { title: '🧩 LLD Game', done: designed, total: LLD_LEVELS.length, unit: 'designs shipped', action: 'Play Change Request', go: onPlayLld },
     { title: '📚 Notes', done: read, total: NOTES.length, unit: 'topics read', action: 'Start reading', go: onNotes },
     { title: '🧪 Code Lab', done: passed, total: CHALLENGES.length, unit: 'problems solved', action: 'Practice LLD', go: onLab },
   ];
@@ -34,7 +42,7 @@ export function Home({ level, unlocked, onPlay, onNotes, onLab }: Props) {
                 {c.done}
                 <small> / {c.total}</small>
               </p>
-              <progress value={c.done} max={c.total} aria-label={c.title} />
+              <progress value={c.done} max={c.total || 1} aria-label={c.title} />
               <p className="help">{c.unit}</p>
               <button className="primary" onClick={c.go}>
                 {c.action}

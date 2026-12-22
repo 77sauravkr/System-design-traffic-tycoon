@@ -244,3 +244,37 @@ button.link:hover { color: var(--accent); }
 @media (pointer: coarse) {
   .board .react-flow__handle { width: 18px; height: 18px; }
 }
+
+/* LLD game: cards are wired by tapping, so the drag dots are hidden. */
+.mode { display: flex; flex-shrink: 0; justify-content: safe center; gap: 8px; padding: 6px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.mode button { flex-shrink: 0; }
+.board .react-flow__node { cursor: pointer; }
+.board .react-flow__node.is-interface { border-style: dashed; }
+.board.tap .react-flow__handle { opacity: 0; pointer-events: none; }
+.wire-label { position: absolute; font-size: 0.68rem; padding: 0 5px; border-radius: 6px; background: var(--bg); color: var(--muted); pointer-events: none; }
+
+.clue { border-left: 3px solid var(--accent); padding-left: 12px; }
+.board .react-flow__node b { display: block; }
+.board .react-flow__node small { display: block; }
+.board .react-flow__node pre { margin: 6px 0 0; padding-top: 4px; border-top: 1px solid var(--line); text-align: left; font-size: 0.68rem; white-space: pre-wrap; word-break: break-word; }
+.quiz pre.wrapped { white-space: pre-wrap; font-family: inherit; line-height: 1.55; }
+
+/* Study plan */
+.plan-setup .fields { display: flex; flex-wrap: wrap; gap: 12px; }
+.plan-setup .fields label { display: grid; gap: 4px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin: 8px 0; }
+.warn { color: #ffb800; }
+progress { width: 100%; }
+.plan-day { border: 1px solid var(--line); border-radius: 8px; margin: 8px 0; padding: 0 10px; background: var(--panel); }
+.plan-day.today { border-color: #ffb800; }
+.plan-head { display: flex; justify-content: space-between; gap: 8px; width: 100%; background: none; border: 0; padding: 12px 0; text-align: left; }
+.plan-day ul { list-style: none; margin: 0; padding: 0; }
+.plan-day li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.plan-day li .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plan-day li.done .name { text-decoration: line-through; opacity: .6; }
+.plan-day button.link { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; }
+.plan-day form input { flex: 1; min-width: 0; }
+button[aria-pressed='true'] { border-color: var(--accent); background: #3d3424; }
+/* Sequence game */
+ol.flow { padding-left: 22px; }
+ol.flow li { padding: 4px 0; }
