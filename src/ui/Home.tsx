@@ -1,0 +1,58 @@
+import { CHALLENGES } from '../lab/challenges';
+import { NOTES } from '../learn/notes';
+import { LEVELS } from '../levels/levels';
+import { load } from '../store/storage';
+
+interface Props {
+  level: number;
+  unlocked: number;
+  onPlay: () => void;
+  onNotes: () => void;
+  onLab: () => void;
+}
+
+export function Home({ level, unlocked, onPlay, onNotes, onLab }: Props) {
+  const won = load<number[]>('won', []).length;
+  const read = load<string[]>('read', []).length;
+  const passed = load<string[]>('passed', []).length;
+  const cards = [
+    { title: '🎮 HLD Game', done: won, total: LEVELS.length, unit: 'levels won', action: `Play level ${level}`, go: onPlay },
+    { title: '📚 Notes', done: read, total: NOTES.length, unit: 'topics read', action: 'Start reading', go: onNotes },
+    { title: '🧪 Code Lab', done: passed, total: CHALLENGES.length, unit: 'problems solved', action: 'Practice LLD', go: onLab },
+  ];
+
+  return (
+    <div className="scroll">
+      <div className="wrap">
+        <h2 className="hero">Learn system design by playing</h2>
+        <p className="help">HLD through a game, LLD through code, and notes for both in one place.</p>
+        <div className="cards">
+          {cards.map((c) => (
+            <div className="card" key={c.title}>
+              <h3>{c.title}</h3>
+              <p className="big">
+                {c.done}
+                <small> / {c.total}</small>
+              </p>
+              <progress value={c.done} max={c.total} aria-label={c.title} />
+              <p className="help">{c.unit}</p>
+              <button className="primary" onClick={c.go}>
+                {c.action}
+              </button>
+            </div>
+          ))}
+        </div>
+        <h3>Roadmap</h3>
+        <ol className="roadmap">
+          <li>Play a game level. Build a wrong design on purpose first and see what breaks.</li>
+          <li>Use the 📖 button on a level to read the notes for that concept.</li>
+          <li>Build patterns in Code Lab: Creational → Structural → Behavioural.</li>
+          <li>Then concurrency, machine coding and the LLD interview problems in Notes.</li>
+          <li>Check yourself with the quizzes in 🎯 Practice.</li>
+          <li>Finally, draw the HLD case studies on the design board and take timed mock interviews.</li>
+        </ol>
+        <p className="help">{unlocked} / {LEVELS.length} levels unlocked.</p>
+      </div>
+    </div>
+  );
+}
