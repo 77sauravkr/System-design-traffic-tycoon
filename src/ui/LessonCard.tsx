@@ -25,7 +25,7 @@ export function LessonCard({ level, verdict, onNext, onNote }: Props) {
         Level {level.id}: {level.name}
       </h2>
       <p>{level.story}</p>
-      <button onClick={() => onNote(level.topic)}>📖 {level.topic}</button>
+      <button onClick={() => onNote(level.topic)}>{level.topic}</button>
       <ul className="goals">
         {[
           { label: 'Success 99% or more', ok: verdict && verdict.successRate >= MIN_SUCCESS_RATE - 1e-9 },

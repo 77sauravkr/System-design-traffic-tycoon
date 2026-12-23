@@ -8,6 +8,7 @@ import { find } from '../review/bank';
 import { day, due, weak } from '../review/history';
 import { loadHistory } from '../review/record';
 import { load } from '../store/storage';
+import { Sync } from './Sync';
 
 export function Report({ onNote }: { onNote: (title: string) => void }) {
   const history = loadHistory();
@@ -70,7 +71,7 @@ export function Report({ onNote }: { onNote: (title: string) => void }) {
               <tr key={t.topic}>
                 <td>{t.topic}</td>
                 <td>{Math.round((100 * t.right) / (t.right + t.wrong))}%</td>
-                <td>{NOTES.some((n) => n.title === t.topic) && <button onClick={() => onNote(t.topic)}>📖 Revise</button>}</td>
+                <td>{NOTES.some((n) => n.title === t.topic) && <button onClick={() => onNote(t.topic)}>Revise</button>}</td>
               </tr>
             ))}
           </tbody>
@@ -81,13 +82,14 @@ export function Report({ onNote }: { onNote: (title: string) => void }) {
           Next new topic: <button onClick={() => onNote(unread.title)}>{unread.title}</button>
         </p>
       )}
+      <Sync />
       <h3>Backup</h3>
-      <p className="help">Progress lives in this browser only. Save it to a file, then restore that file on another device.</p>
+      <p className="help">Save your progress to a file, and restore that file here or on another device.</p>
       <div className="controls">
         <button className="primary" onClick={download}>
-          ⬇️ Export progress
+          Export progress
         </button>
-        <button onClick={() => file.current?.click()}>⬆️ Import progress</button>
+        <button onClick={() => file.current?.click()}>Import progress</button>
         <input ref={file} type="file" accept={Capacitor.isNativePlatform() ? undefined : 'application/json,.json'} hidden onChange={(e) => { restore(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
       {message && <p role="status">{message}</p>}

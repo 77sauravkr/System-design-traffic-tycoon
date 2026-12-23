@@ -12,6 +12,7 @@ import { load, save } from './store/storage';
 import { CodeLab } from './ui/CodeLab';
 import { Game } from './ui/Game';
 import { Home } from './ui/Home';
+import { Icon } from './ui/Icon';
 import { LevelSelect } from './ui/LevelSelect';
 import { LldGame } from './ui/LldGame';
 import { Notes } from './ui/Notes';
@@ -20,17 +21,17 @@ import { Quest } from './ui/Quest';
 import { Quiz } from './ui/Quiz';
 
 const GAMES = {
-  hld: '🚦 HLD: Traffic',
-  lld: '🧩 LLD: Change Request',
-  quest: '🗺️ Topic Quest',
-  smells: '🕵️ Code Smells',
-  estimate: '🧮 Estimator',
-  sequence: '🔀 Sequence',
-  failure: '💥 Failure',
+  hld: 'Traffic (HLD)',
+  lld: 'Change Request (LLD)',
+  quest: 'Topic Quest',
+  smells: 'Code Smells',
+  estimate: 'Estimator',
+  sequence: 'Sequence',
+  failure: 'Failure',
 };
 type GameName = keyof typeof GAMES;
 
-const TABS = { home: '🏠 Home', game: '🎮 Game', notes: '📚 Notes', lab: '🧪 Code Lab', practice: '🎯 Practice' };
+const TABS = { home: 'Home', game: 'Game', notes: 'Notes', lab: 'Code Lab', practice: 'Practice' };
 type Tab = keyof typeof TABS;
 
 export default function App() {
@@ -77,11 +78,12 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>🚦 Traffic Tycoon</h1>
+        <h1>Traffic Tycoon</h1>
         <div className="tabs">
           {(Object.keys(TABS) as Tab[]).map((t) => (
             <button key={t} aria-current={t === tab} onClick={() => setTab(t)}>
-              {TABS[t]}
+              <Icon name={t} />
+              <span>{TABS[t]}</span>
             </button>
           ))}
         </div>

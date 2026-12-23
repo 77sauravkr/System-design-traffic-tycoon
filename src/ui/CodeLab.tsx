@@ -1,12 +1,18 @@
-import { marked } from 'marked';
 import { useRef, useState } from 'react';
 import { CHALLENGES } from '../lab/challenges';
+import { COMPILED } from '../lab/compiled';
 import { META, type Difficulty } from '../lab/meta';
+import { runCompiled } from '../lab/remote';
 import { inWorker } from '../lab/sandbox';
 import type { Challenge, TestResult } from '../lab/types';
+import { noteHtml } from '../learn/html';
 import { NOTES } from '../learn/notes';
 import { load, save } from '../store/storage';
-import { CodeEditor, type EditorHandle } from './CodeEditor';
+import { CodeEditor, type EditorHandle, type Language } from './CodeEditor';
+
+const LANGS: Record<Language, string> = { js: 'JavaScript', java: 'Java', cpp: 'C++' };
+/** JavaScript drafts keep the key they always had. */
+const draftKey = (id: string, lang: Language) => (lang === 'js' ? `code:${id}` : `code:${id}:${lang}`);
 
 // Characters that take several taps on a phone keyboard.
 const KEYS = ['Tab', '{', '}', '(', ')', '[', ']', '=', '=>', ';', '.', "'", '!', '<', '>', '+'];
@@ -26,6 +32,7 @@ function ProblemList({ onOpen }: { onOpen: (id: string) => void }) {
   const [query, setQuery] = useState('');
   const [difficulty, setDifficulty] = useState<'' | Difficulty>('');
   const [group, setGroup] = useState('');
+  const [compiled, setCompiled] = useState(false);
   const passed = load<string[]>('passed', []);
   const groups = [...new Set(CHALLENGES.map((c) => META[c.id][1]))];
   const q = query.trim().toLowerCase();
@@ -33,7 +40,8 @@ function ProblemList({ onOpen }: { onOpen: (id: string) => void }) {
     (c) =>
       (!q || c.title.toLowerCase().includes(q)) &&
       (!difficulty || META[c.id][0] === difficulty) &&
-      (!group || META[c.id][1] === group),
+      (!group || META[c.id][1] === group) &&
+      (!compiled || c.id in COMPILED),
   );
 
   return (
@@ -53,6 +61,9 @@ function ProblemList({ onOpen }: { onOpen: (id: string) => void }) {
               <option key={g}>{g}</option>
             ))}
           </select>
+          <label className="check">
+            <input type="checkbox" checked={compiled} onChange={(e) => setCompiled(e.target.checked)} /> Java and C++ too ({Object.keys(COMPILED).length})
+          </label>
           <span className="help">
             {passed.length} / {CHALLENGES.length} solved
           </span>
@@ -74,6 +85,7 @@ function ProblemList({ onOpen }: { onOpen: (id: string) => void }) {
                   <button className="link" onClick={() => onOpen(c.id)}>
                     {CHALLENGES.indexOf(c) + 1}. {c.title}
                   </button>
+                  {c.id in COMPILED && <span className="pill langs">Java · C++</span>}
                 </td>
                 <td>{META[c.id][1]}</td>
                 <td className={META[c.id][0]}>{META[c.id][0]}</td>
@@ -92,7 +104,10 @@ type Pane = keyof typeof PANES;
 
 function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: string) => void }) {
   const [pane, setPane] = useState<Pane>('description');
-  const [code, setCode] = useState(() => load(`code:${challenge.id}`, challenge.starter));
+  const other = COMPILED[challenge.id];
+  const [lang, setLang] = useState<Language>(() => (other ? load<Language>('lab-lang', 'js') : 'js'));
+  const text = lang === 'js' ? challenge : { starter: other[lang].starter, solution: other[lang].solution, brief: other.brief };
+  const [code, setCode] = useState(() => load(draftKey(challenge.id, lang), text.starter));
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [error, setError] = useState('');
   const [running, setRunning] = useState(false);
@@ -104,9 +119,17 @@ function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: str
   const note = NOTES.find((n) => n.title === challenge.topic);
   const solved = results?.every((r) => r.ok);
 
+  function choose(next: Language) {
+    save('lab-lang', next);
+    setLang(next);
+    setCode(load(draftKey(challenge.id, next), next === 'js' ? challenge.starter : other[next].starter));
+    setResults(null);
+    setError('');
+  }
+
   function edit(value: string) {
     setCode(value);
-    save(`code:${challenge.id}`, value);
+    save(draftKey(challenge.id, lang), value);
     setResults(null);
     setError('');
   }
@@ -117,13 +140,14 @@ function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: str
     setError('');
     setResults(null);
     // Read from storage: the editor's shortcut can fire before React re-renders.
-    const source = load(`code:${challenge.id}`, code);
+    const source = load(draftKey(challenge.id, lang), code);
     try {
-      const out = await inWorker<TestResult[]>({ type: 'test', id: challenge.id, code: source });
+      const out = lang === 'js' ? await inWorker<TestResult[]>({ type: 'test', id: challenge.id, code: source }) : await runCompiled(challenge.id, lang, source);
       setResults(out);
       if (out.every((r) => r.ok)) {
         save('passed', [...new Set([...load<string[]>('passed', []), challenge.id])]);
-        save(`passed-code:${challenge.id}`, source);
+        // The game runs this one, so it must be JavaScript.
+        if (lang === 'js') save(`passed-code:${challenge.id}`, source);
       }
     } catch (e) {
       setError((e as Error).message);
@@ -136,15 +160,15 @@ function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: str
     <div className="split" data-view={view}>
       <div className="switch only-compact">
         <button aria-current={view === 'question'} onClick={() => setView('question')}>
-          📄 Question
+          Question
         </button>
         <button aria-current={view === 'code'} onClick={() => setView('code')}>
-          ⌨️ Code
+          Code
         </button>
       </div>
       <section className="pane question">
         <div className="pane-tabs">
-          <button onClick={() => onOpen('')}>☰ Problem list</button>
+          <button onClick={() => onOpen('')}>Problem list</button>
           <button aria-label="Previous problem" disabled={at === 0} onClick={() => onOpen(CHALLENGES[at - 1].id)}>
             ‹
           </button>
@@ -166,36 +190,47 @@ function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: str
           </p>
           {pane === 'description' && (
             <>
-              <p className="brief">{challenge.brief}</p>
+              <p className="brief">{text.brief}</p>
               <h3>Tests</h3>
               <ul>
-                {challenge.tests.map(([name]) => (
+                {(lang === 'js' ? challenge.tests : other.tests).map(([name]) => (
                   <li key={name}>{name}</li>
                 ))}
               </ul>
-              <p className="help">Names you must define: {challenge.exports.join(', ')}</p>
+              <p className="help">Names you must define: {lang === 'js' ? challenge.exports.join(', ') : other.entry}</p>
             </>
           )}
           {/* The notes are files in this repository, not user input. */}
-          {pane === 'notes' && note && <div dangerouslySetInnerHTML={{ __html: marked.parse(note.body, { async: false }) }} />}
+          {pane === 'notes' && note && <div dangerouslySetInnerHTML={{ __html: noteHtml(note.body) }} />}
           {pane === 'solution' && (
             <>
               <p className="help">Try it yourself first. This is one way; there are others.</p>
-              <pre>{challenge.solution}</pre>
+              <pre>{text.solution}</pre>
             </>
           )}
         </div>
       </section>
       <section className="pane code">
         <div className="pane-tabs">
-          <span className="help">JavaScript<span className="more"> · ⌘/Ctrl + Enter to run</span></span>
+          {other ? (
+            <select aria-label="Language" value={lang} disabled={running} onChange={(e) => choose(e.target.value as Language)}>
+              {(Object.keys(LANGS) as Language[]).map((l) => (
+                <option key={l} value={l}>
+                  {LANGS[l]}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="help">JavaScript</span>
+          )}
+          <span className="help"><span className="more"> · ⌘/Ctrl + Enter to run</span></span>
           <span className="grow" />
-          <button onClick={() => edit(challenge.starter)}>↺ Reset</button>
+          <button onClick={() => edit(text.starter)}>↺ Reset</button>
           <button className="primary" disabled={running} onClick={() => void run()}>
             {running ? 'Running…' : '▶ Run tests'}
           </button>
         </div>
-        <CodeEditor ref={editor} value={code} onChange={edit} onRun={() => void run()} />
+        <CodeEditor key={lang} ref={editor} language={lang} value={code} onChange={edit} onRun={() => void run()} />
         <div className="keys only-compact">
           {KEYS.map((k) => (
             // Preventing the pointer default keeps the phone keyboard open.
@@ -205,7 +240,13 @@ function Problem({ challenge, onOpen }: { challenge: Challenge; onOpen: (id: str
           ))}
         </div>
         <div className="console" aria-live="polite">
-          {!results && !error && <p className="help">Test results will show here.</p>}
+          {!results && !error && (
+            <p className="help">
+              {running && lang !== 'js'
+                ? 'Compiling on the code runner. The first run after a quiet time can take up to a minute.'
+                : `Test results will show here.${lang === 'js' ? '' : ' Java and C++ run on our code runner, so they need the internet.'}`}
+            </p>
+          )}
           {error && <p className="verdict bad">{error}</p>}
           {results && (
             <>

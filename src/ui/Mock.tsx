@@ -115,7 +115,7 @@ export function Mock({ onPractice }: { onPractice: (challengeId: string) => void
       {session.kind === 'hld' ? (
         <Board title={session.prompt} />
       ) : (
-        <button onClick={() => onPractice(session.prompt)}>🧪 Write the code in Code Lab</button>
+        <button onClick={() => onPractice(session.prompt)}>Write the code in Code Lab</button>
       )}
       <textarea
         rows={6}

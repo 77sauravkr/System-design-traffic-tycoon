@@ -20,7 +20,7 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] Rate Limiting
 - [ ] Anycast and DNS load balancing
 
-## HLD: Data (16)
+## HLD: Data (18)
 - [ ] SQL vs NoSQL
 - [ ] Database Indexing
 - [ ] Transactions and ACID
@@ -37,8 +37,10 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] Geohashing and Quadtrees
 - [ ] Data Warehouse vs Database
 - [ ] HyperLogLog and Count-Min Sketch
+- [ ] Connection Pooling
+- [ ] N+1 Queries
 
-## HLD: Distributed Systems (17)
+## HLD: Distributed Systems (19)
 - [ ] Message Queue
 - [ ] Pub/Sub and Kafka
 - [ ] Idempotency
@@ -56,16 +58,19 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] Merkle Trees
 - [ ] Backpressure
 - [ ] Saga Pattern
+- [ ] CQRS
+- [ ] Event Sourcing
 
-## HLD: Production (6)
+## HLD: Production (7)
 - [ ] Monitoring and Observability
 - [ ] Security and Auth
 - [ ] Deployment strategies
 - [ ] Redundancy and Disaster Recovery
 - [ ] Auto Scaling
 - [ ] Serverless and Containers
+- [ ] Data Privacy and Retention
 
-## HLD: Case Studies (18)
+## HLD: Case Studies (27)
 - [ ] URL Shortener
 - [ ] Pastebin
 - [ ] Distributed Rate Limiter
@@ -84,6 +89,25 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] Payment System
 - [ ] Distributed Cache
 - [ ] Music Streaming (Spotify)
+- [ ] Google Docs (collaborative editing)
+- [ ] Key-Value Store
+- [ ] Job Scheduler
+- [ ] Leaderboard
+- [ ] Nearby Places (Yelp, Maps)
+- [ ] Ad Click Aggregator
+- [ ] Video Calling (Zoom)
+- [ ] Metrics and Logging System
+- [ ] AI Chat Assistant (RAG)
+
+## HLD: AI Systems (8)
+- [ ] How an LLM call works
+- [ ] Embeddings and Vector Databases
+- [ ] RAG (Retrieval Augmented Generation)
+- [ ] AI Agents and Tool Use
+- [ ] LLM Gateway, Caching and Cost
+- [ ] Prompt Injection and Guardrails
+- [ ] Evaluating AI Features
+- [ ] Serving Models Yourself
 
 ## LLD: Basics (24)
 - [ ] What is Low Level Design
@@ -164,7 +188,7 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] Specification Pattern
 - [ ] Game Loop Pattern
 
-## LLD: Interview Problems (21)
+## LLD: Interview Problems (45)
 - [ ] Parking Lot
 - [ ] Logging Framework
 - [ ] Traffic Signal System
@@ -186,8 +210,6 @@ Notes for every topic are in `content/` and show in the Notes tab of the app.
 - [ ] LRU Cache
 - [ ] Rate Limiter (LLD)
 - [ ] Food Delivery (Swiggy/Zomato)
-
-## LLD: Interview Problems (24)
 - [ ] Search Autocomplete (LLD)
 - [ ] Simple Search Engine
 - [ ] Coffee Vending Machine

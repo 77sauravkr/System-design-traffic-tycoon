@@ -86,7 +86,7 @@ export function Daily({ onNote }: { onNote: (title: string) => void }) {
             <button className="primary" onClick={next}>
               Next →
             </button>
-            {q.id?.startsWith('quest:') && <button onClick={() => onNote(q.topic)}>📖 Read this topic</button>}
+            {q.id?.startsWith('quest:') && <button onClick={() => onNote(q.topic)}>Read this topic</button>}
           </div>
         </>
       )}

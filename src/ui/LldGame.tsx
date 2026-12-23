@@ -139,15 +139,15 @@ function Board({ level, onWin, onNext, onNote }: { level: LldLevel; onWin: (star
             else setFails((f) => f + 1);
           }}
         >
-          🚀 Ship it
+          Ship it
         </button>
         <button disabled={!chosen} onClick={() => change(wires.filter((w) => `${w[0]}>${w[2]}` !== chosen))}>
-          ✂ Remove wire
+          Remove wire
         </button>
         <button disabled={!wires.length} onClick={() => change([])}>
           Clear
         </button>
-        {fails >= 2 && <button onClick={() => change(answer(level))}>💡 Show a good design</button>}
+        {fails >= 2 && <button onClick={() => change(answer(level))}>Show a good design</button>}
       </div>
       {report && (
         <div className={`result ${report.won ? 'won' : 'lost'}`} role="status">
@@ -166,7 +166,7 @@ function Board({ level, onWin, onNext, onNote }: { level: LldLevel; onWin: (star
             <p className="help">For 3 stars remove: {report.extra.map(([a, k, b]) => `${bare(a)} ${VERB[k]} ${bare(b)}`).join(', ')}.</p>
           )}
           <div className="controls">
-            <button onClick={() => onNote(level.note)}>📖 {level.note}</button>
+            <button onClick={() => onNote(level.note)}>{level.note}</button>
             {report.won && onNext && (
               <button className="primary" onClick={onNext}>
                 Next level →

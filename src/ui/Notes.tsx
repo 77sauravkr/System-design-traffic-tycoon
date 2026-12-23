@@ -1,7 +1,7 @@
-import { marked } from 'marked';
 import { useState } from 'react';
 import { CHALLENGES } from '../lab/challenges';
 import { NOTES } from '../learn/notes';
+import { noteHtml } from '../learn/html';
 import { load, save } from '../store/storage';
 
 interface Props {
@@ -61,12 +61,12 @@ export function Notes({ title, onTitle, onPractice }: Props) {
         </p>
         <h2>{note.title}</h2>
         {/* The notes are files in this repository, not user input. */}
-        <div dangerouslySetInnerHTML={{ __html: marked.parse(note.body, { async: false, breaks: true }) }} />
+        <div dangerouslySetInnerHTML={{ __html: noteHtml(note.body) }} />
         <div className="controls">
           <button onClick={toggle}>{done.includes(note.title) ? '✅ Read' : 'Mark as read'}</button>
           {practice.map((c) => (
             <button key={c.id} onClick={() => onPractice(c.id)}>
-              🧪 Practice: {c.title}
+              Practice: {c.title}
             </button>
           ))}
           {at + 1 < NOTES.length && (

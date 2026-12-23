@@ -1,6 +1,6 @@
 import { addEdge, Background, Controls, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, type Edge, type Node } from '@xyflow/react';
 import { useEffect, useState } from 'react';
-import { checkBoard, PARTS, type Part } from '../practice/board';
+import { checkBoard, modelText, PARTS, type Part, type Report } from '../practice/board';
 import { load, save } from '../store/storage';
 
 type BoardNode = Node<{ label: string; part: Part }>;
@@ -9,7 +9,7 @@ function Canvas({ title }: { title: string }) {
   const saved = load<{ nodes: BoardNode[]; edges: Edge[] }>(`board:${title}`, { nodes: [], edges: [] });
   const [nodes, setNodes, onNodesChange] = useNodesState<BoardNode>(saved.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(saved.edges);
-  const [report, setReport] = useState<ReturnType<typeof checkBoard> | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
 
   useEffect(() => save(`board:${title}`, { nodes, edges }), [title, nodes, edges]);
 
@@ -71,13 +71,40 @@ function Canvas({ title }: { title: string }) {
         </button>
       </div>
       {report && (
-        <div className={`result ${report.missing.length || report.loose.length ? 'lost' : 'won'}`}>
-          <p>✅ Present: {report.found.join(', ') || 'none yet'}</p>
+        <div className={`result ${report.missing.length || report.loose.length || report.problems.length ? 'lost' : 'won'}`}>
+          <p>✅ Parts you have: {report.found.join(', ') || 'none yet'}</p>
           {report.missing.length > 0 && <p>❓ Consider adding: {report.missing.join(', ')}</p>}
           {report.loose.length > 0 && <p>🔌 Not wired: {report.loose.join(', ')}</p>}
-          <p className="help">This checks which parts you used, not whether the wiring is right. Compare with the model answer.</p>
+          <Lines title="⛔ Wiring to fix" lines={report.problems} />
+          <Lines title="💡 The model answer also has these wires" lines={report.hints} />
+          {!report.missing.length && !report.loose.length && !report.problems.length && !report.hints.length && (
+            <p>🏆 Parts and wiring match the model answer. Now explain out loud what happens when one part fails.</p>
+          )}
+          <details>
+            <summary>Show the model answer</summary>
+            <ul>
+              {modelText(title).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
+          <p className="help">There is more than one good design. If you can say why yours is different, that is a good answer too.</p>
         </div>
       )}
+    </>
+  );
+}
+
+function Lines({ title, lines }: { title: string; lines: string[] }) {
+  if (!lines.length) return null;
+  return (
+    <>
+      <p>{title}:</p>
+      <ul>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
     </>
   );
 }

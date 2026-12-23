@@ -104,7 +104,7 @@ export function Quest({ onNote }: { onNote: (title: string) => void }) {
             <button className="primary" onClick={next}>
               Next →
             </button>
-            <button onClick={() => onNote(note.title)}>📖 Read this topic</button>
+            <button onClick={() => onNote(note.title)}>Read this topic</button>
           </>
         )}
         <button onClick={() => setRun(null)}>Quit</button>

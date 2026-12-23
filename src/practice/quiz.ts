@@ -1,3 +1,5 @@
+import { MORE } from './quiz-more';
+
 export interface Question {
   /** Only for generated questions; others are known by their text. */
   id?: string;
@@ -14,6 +16,7 @@ const make = (topic: string, rows: [string, string[], string][]): Question[] =>
   rows.map(([q, options, why]) => ({ topic, q, options, why }));
 
 export const QUESTIONS: Question[] = [
+  ...MORE.flatMap(([topic, rows]) => make(topic, rows)),
   ...make('HLD basics', [
     ['Which number best describes what most users feel on a slow day?', ['p99 latency', 'Average latency', 'Total requests per day', 'CPU count'], 'Averages hide the slow tail; percentiles show it.'],
     ['Adding more machines of the same size is called?', ['Horizontal scaling', 'Vertical scaling', 'Sharding only', 'Caching'], 'Vertical means a bigger machine; horizontal means more machines.'],

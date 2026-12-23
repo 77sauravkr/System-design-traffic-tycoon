@@ -167,7 +167,7 @@ export function Game({ level, onWin, onNext, onNote }: Props) {
               <button className="primary" onClick={sim.stop}>
                 ■ Stop
               </button>
-              <button onClick={sim.skip}>⏭ Show result</button>
+              <button onClick={sim.skip}>Show result</button>
             </>
           ) : (
             <>
@@ -186,10 +186,10 @@ export function Game({ level, onWin, onNext, onNote }: Props) {
             </>
           )}
           {!sim.playing && selected.length > 0 && (
-            <button onClick={() => setEdges((all) => all.filter((e) => !e.selected))}>✂ Remove wire</button>
+            <button onClick={() => setEdges((all) => all.filter((e) => !e.selected))}>Remove wire</button>
           )}
           <button className="only-compact" aria-expanded={sheet} onClick={() => setSheet(!sheet)}>
-            {sheet ? '▼ Close' : '📋 Mission'}
+            {sheet ? '▼ Close' : 'Mission'}
           </button>
         </div>
         <div className="sheet">

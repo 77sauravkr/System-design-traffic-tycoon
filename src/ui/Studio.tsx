@@ -125,7 +125,7 @@ function Desk({ title }: { title: string }) {
       </div>
       <div className="controls">
         <button aria-current={!wiring} onClick={() => { setWiring(false); setFrom(''); }}>
-          ✏️ Edit cards
+          Edit cards
         </button>
         {(Object.keys(LINES) as Kind[]).map((k) => (
           <button key={k} aria-current={wiring && k === line} onClick={() => { setWiring(true); setLine(k); setFrom(''); }}>
@@ -170,14 +170,14 @@ function Desk({ title }: { title: string }) {
       )}
       <div className="controls">
         <button className="primary" disabled={!classes.length} onClick={() => setShow('review')}>
-          🧑‍⚖️ Review my design
+          Review my design
         </button>
         <button disabled={!classes.length} onClick={() => setShow('code')}>
           {'</>'} Code skeleton
         </button>
-        <button onClick={() => setShow('model')}>👀 Model design</button>
+        <button onClick={() => setShow('model')}>Model design</button>
         <button disabled={!chosen && !(from && !wiring)} onClick={remove}>
-          🗑 Delete selected
+          Delete selected
         </button>
       </div>
       {report && (

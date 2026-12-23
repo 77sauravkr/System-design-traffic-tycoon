@@ -10,7 +10,7 @@ import { Mock } from './Mock';
 import { Quiz } from './Quiz';
 import { Studio } from './Studio';
 
-const MODES = { plan: '🗓️ My plan', daily: '📅 Today’s 10', report: '📈 Report & backup', studio: '🏗️ LLD Studio', quiz: '❓ Quiz', board: '✏️ Design board', mock: '⏱ Mock interview' };
+const MODES = { plan: 'My plan', daily: 'Today’s 10', report: 'Report & backup', studio: 'LLD Studio', quiz: 'Quiz', board: 'Design board', mock: 'Mock interview' };
 type Mode = keyof typeof MODES;
 
 const caseStudies = NOTES.filter((n) => n.section === 'Case Studies');
@@ -30,7 +30,7 @@ export function Practice({ onPractice, onNote }: { onPractice: (challengeId: str
   return (
     <div className="scroll">
       <div className="wrap">
-        <div className="controls">
+        <div className="chips">
           {(Object.keys(MODES) as Mode[]).map((m) => (
             <button key={m} aria-current={m === mode} onClick={() => show(m)}>
               {MODES[m]}
@@ -50,7 +50,7 @@ export function Practice({ onPractice, onNote }: { onPractice: (challengeId: str
                   <option key={n.title}>{n.title}</option>
                 ))}
               </select>
-              <button onClick={() => onNote(title)}>📖 Model answer</button>
+              <button onClick={() => onNote(title)}>Model answer</button>
             </div>
             <Board title={title} />
           </>

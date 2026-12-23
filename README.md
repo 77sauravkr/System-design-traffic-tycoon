@@ -9,7 +9,7 @@
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-169%20passing-2cbb5d)
+![Tests](https://img.shields.io/badge/tests-183%20passing-2cbb5d)
 ![PWA](https://img.shields.io/badge/PWA-works%20offline-ffa116)
 
 <img src="docs/home.png" alt="Home screen with progress cards" width="820">
@@ -25,16 +25,17 @@
 | 💥 **Failure** | Something breaks: pick what would have saved the system |
 | 🎮 **HLD game** | 16 levels: connect servers, caches and queues, run traffic, fix what breaks |
 | 🧩 **LLD game** | "Change Request", 12 levels: wire classes, ship, then see if new requirements break your design |
-| 📚 **Notes** | 198 topics with interview questions, including 26 HLD case studies ([syllabus](SYLLABUS.md)) |
-| 🧪 **Code Lab** | 75 LLD problems in JavaScript with tests and solutions, run in a sandboxed worker |
+| 📚 **Notes** | 210 topics with interview questions and hidden answers, including 27 HLD case studies worked out step by step and a section on AI systems ([syllabus](SYLLABUS.md)) |
+| 🧪 **Code Lab** | 75 LLD problems in JavaScript with tests and solutions, run in a sandboxed worker; 20 of them also in **Java and C++**, run on a code runner |
 | 🗺️ **Topic Quest** | Every note is a question: read the clue, name the concept, three lives per world |
 | 🕵️ **Code Smells** | Read a snippet, name the broken principle, pattern or bug |
 | 🧮 **Estimator** | Fresh back-of-the-envelope numbers every round |
 | 🏗️ **LLD Studio** | Design any of the 45 interview problems yourself, get a review and a code skeleton |
 | 📅 **Today's 10** | Daily set that brings back what you got wrong, with a streak |
 | 📈 **Report & backup** | Weak topics to revise, and export/import of your progress |
-| ❓ **Quizzes** | 40 multiple-choice questions across 8 topics, with explanations |
-| ✏️ **Design board** | Draw your own architecture and see which parts you missed |
+| 🔄 **Sync** | Same progress on phone and computer, no account: encrypted on your device with a key only you have |
+| ❓ **Quizzes** | 134 multiple-choice questions across 11 topics, with explanations |
+| ✏️ **Design board** | Draw your own architecture: it checks the parts and the wires, says why something is wrong, and shows a model answer |
 | ⏱ **Mock interview** | Random HLD (45 min) or LLD (90 min) round with a saved timer and, for HLD, a follow-up question round |
 | 📱 **Installable** | Works on phone and desktop, offline after the first visit |
 
@@ -99,10 +100,18 @@ Tests: `npm test` · Build: `npm run build`
 
 To choose "My code" in level 12, first pass the load balancer challenge in Code Lab.
 
+## Sync and code runner
+
+- **Sync** needs a small Postgres database: in Vercel, open the project → Storage → create a Neon database (it sets `DATABASE_URL`) and redeploy.
+  Until then the app says that sync is not set up, and export/import still work. `api/sync.js` stores only encrypted data.
+- **Java and C++** run on the runner of [DSA Quest](https://github.com/77sauravkr/dsa-visualizer). It sleeps when unused, so the first run can take a minute.
+  To use your own, set `window.RUNNER_URL` before the app loads. JavaScript needs no server.
+
 ## Where the code is
 
 - `src/engine/` simulation (pure TypeScript) · `src/levels/` levels
 - `src/lab/` challenges and sandbox · `src/practice/` quiz and design board data
+- `src/sync/` merging and encryption · `api/` the sync function
 - `content/` notes (plain Markdown, one `##` per topic)
 - [PLAN.md](PLAN.md): the v1 design. The engine has moved past it: request kinds, topological order and a `route()` per part.
 
@@ -116,6 +125,6 @@ and a symbol bar in Code Lab. It is also an installable web app (PWA) that works
 - Install and offline use need HTTPS, so host the `dist/` folder first (Vercel, Netlify,
   GitHub Pages). Then: Android Chrome → menu → Install app; iPhone Safari → Share →
   Add to Home Screen.
-- Progress is stored on each device and does not sync.
+- Progress is stored on each device. Turn on sync in Practice → Report & backup to share it.
 
 Icons come from `node scripts/make-icons.mjs`.
